@@ -29,3 +29,14 @@ When the last carriage has gone, listen for who comes back.
 | [Broad-tailed Hummingbird](assets/15.wav) | [Hermit Thrush](assets/30.wav) |
 
 Simurgh plays its [built-in sounds](CREDITS.md) only. It cannot load projects or samples from other firmware.
+
+## Sample sources and licenses
+
+| Recordings | Source | Rights |
+| --- | --- | --- |
+| 14 bird calls | National Park Service, [Yellowstone Sound Library](https://www.nps.gov/yell/learn/photosmultimedia/soundlibrary.htm) | Public domain |
+| 16 bird calls, stream, forest and wind | National Park Service, [Rocky Mountain Sound Library](https://www.nps.gov/romo/learn/photosmultimedia/soundlibrary.htm) | Public domain |
+| Market ambience | [*Market recorded audio*](https://commons.wikimedia.org/wiki/File:Market_recorded_audio.ogg) by Aishatu98 on Wikimedia Commons | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+
+The [recording log](assets/field.csv) lists the recordist and source for each sample.
+Simurgh synthesizes the drones, train and jet sounds in code.
