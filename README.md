@@ -1,6 +1,8 @@
 # Simurgh
 *An instrument for thirty birds and the M-VAVE FM-1.*
 
+![A belted kingfisher calls across a mountain lake at dusk.](doc/media/github.png)
+
 Inspired by Attar’s *The Conference of the Birds*, a Persian classic
 in which the journey inward takes thirty pairs of wings.
 
