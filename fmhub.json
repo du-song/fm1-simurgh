@@ -1,0 +1,8 @@
+{
+  "what": "Play thirty recorded bird calls across seven valleys. Pick a flock of up to six birds and shape how often they sing, how far away they sound and how they answer one another. Weave a drone through wind and water. Let a train pass and listen for who comes back. For indoor use only.",
+  "author": "Song Du",
+  "kinds": ["synth"],
+  "image": "doc/media/fmhub.png",
+  "color": "#FFBB68",
+  "sounds": "public domain: 30 bird calls, stream, forest and wind from the National Park Service sound libraries at Yellowstone and Rocky Mountain. Market recorded audio by Aishatu98, Wikimedia Commons, CC0 1.0. Drones, train and jet are synthesized in code."
+}
