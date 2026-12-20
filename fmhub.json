@@ -1,6 +1,7 @@
 {
-  "what": "Play thirty recorded bird calls across seven valleys. Pick a flock of up to six birds and shape how often they sing, how far away they sound and how they answer one another. Weave a drone through wind and water. Let a train pass and listen for who comes back. For indoor use only.",
+  "what": "Indoor use only. Play thirty recorded bird calls across seven valleys. Pick a flock of up to six birds and shape how often they sing, how far away they sound and how they answer one another. Weave a drone through wind and water. Let a train pass and listen for who comes back.",
   "author": "Song Du",
+  "verify": "hub-1b5a0e01",
   "kinds": ["synth"],
   "image": "doc/media/fmhub.png",
   "color": "#FFBB68",
