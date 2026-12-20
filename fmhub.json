@@ -1,9 +1,9 @@
 {
-  "what": "Indoor use only. Play thirty recorded bird calls across seven valleys. Pick a flock of up to six birds and shape how often they sing, how far away they sound and how they answer one another. Weave a drone through wind and water. Let a train pass and listen for who comes back.",
+  "what": "Indoor use only. Play thirty recorded bird calls and pick a flock of up to six. Watch each bird move with its song. Press SEQ for a journey through seven valleys, each with a melody that changes from dawn to moonlight. Tap the last black key for Drone, Song, Harp, Bells or Roam.",
   "author": "Song Du",
   "verify": "hub-1b5a0e01",
   "kinds": ["synth"],
   "image": "doc/media/fmhub.png",
   "color": "#FFBB68",
-  "sounds": "public domain: 30 bird calls, stream, forest and wind from the National Park Service sound libraries at Yellowstone and Rocky Mountain. Market recorded audio by Aishatu98, Wikimedia Commons, CC0 1.0. Drones, train and jet are synthesized in code."
+  "sounds": "public domain: 30 bird calls, stream, forest and wind from the National Park Service sound libraries at Yellowstone and Rocky Mountain. Market recorded audio by Aishatu98, Wikimedia Commons, CC0 1.0. The music, train and jet are synthesized in code."
 }

@@ -112,7 +112,7 @@ void fm1_alnk0_irq(void)
     fm1_audio_ack_aux(flags);
     if (flags & FM1_AUDIO_HALF) {
         int32_t *p=dma+fm1_audio_free_half()*2*BLOCK;
-        render(p);
+        render(p,ms);
         fm1_audio_ack_half();
     }
 }
@@ -138,6 +138,7 @@ static void read_panel(void)
     int steps_in[7];
     for (int i=0;i<7;i++) steps_in[i]=fm1_enc_take(i);
     fm1_irq_off();
+    journey_tick(ms);
     buttons(pressed);
     for (int i=0;i<7;i++) knob(i,steps_in[i]);
     play_keys(fm1_in.notes,taps);
@@ -163,6 +164,7 @@ static void lamps(uint32_t now)
     fm1_led_lv[FX]=panel.page ? FM1_ANIM_FULL : 0;
     fm1_led_lv[EDIT]=panel.page==CHORUS_PAGE ? FM1_ANIM_FULL : 0;
     fm1_led_lv[REC]=panel.automatic ? FM1_ANIM_FULL : 0;
+    fm1_led_lv[SEQ]=journey.on ? FM1_ANIM_FULL : 0;
     fm1_led_lv[HOME]=panel.help ? FM1_ANIM_FULL : 0;
 }
 
@@ -223,7 +225,7 @@ static void app_main(void)
             read_master();
             lamps(now);
         }
-        if (now-last>=90) {
+        if (now-last>=FRAME_MS) {
             last=now;
             paint(now);
             // Keep the panel live between strips of the LCD transfer.

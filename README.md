@@ -10,6 +10,19 @@ Here each valley holds a long, slowly turning chord.
 A kingfisher rattles over the creek. A train takes the whole valley for a moment.
 When the last carriage has gone, listen for who comes back.
 
+Press PLAY, then tap the **last black key** to move from Drone to Song,
+Harp, Bells and Roam. Turn **PRESETS** to hear a different theme in each
+valley. Stay in Song for two minutes to hear the daytime harp give way to
+bells under the moon. Roam moves through all four styles automatically.
+
+Press **SEQ** for Journey. Each valley lasts one day and night. The lake
+dissolves into a flowering meadow as the next melody begins. After fourteen
+minutes the mist of Vanishing opens onto Quest again. Press **SEQ** a second
+time to stay where you are.
+
+Each bird opens its bill and moves its head with its own recording.
+[Playing guide and controls](BUILDING.md#listening)
+
 **Please do not use Simurgh outdoors.** Keep these calls indoors and leave wild birds undisturbed.
 
 | A · Water and meadow | B · Wood and mountain |

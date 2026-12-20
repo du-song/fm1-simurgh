@@ -25,6 +25,7 @@ def encode(samples, cut):
     low = 0
     for n, x in enumerate(samples):
         if n == cut:
+            assert n <= 65535
             cues.append(f"{{{n},{pred},{index}}}")
         step = steps[index]
         err = abs(x - pred)
@@ -53,26 +54,46 @@ def table(f, kind, name, values):
     print("};", file=f)
 
 
+def call_range(samples, rate):
+    """Calibrate the display for each recording's noise floor and loud notes."""
+    width = rate // 100
+    levels = sorted(sum(map(abs, samples[i:i+width])) // width
+                    for i in range(0, len(samples)-width+1, width))
+    quiet, loud = levels[len(levels)//10], levels[len(levels)*98//100]
+    # The display reads mean absolute levels in units of 128. Allow for
+    # the smoothing of short peaks when mapping to six beak positions.
+    gate = loud // 14 + min(quiet, loud // 8)
+    return gate // 128, max(1, round((loud-gate) / (6*128)))
+
+
 with open("build/bank.h", "w") as out:
-    table(out, "int", "steps", steps)
-    table(out, "int", "bump", bump)
-    table(out, "int16_t", "sine", [round(32767 * math.sin(i * math.pi/512)) for i in range(1024)])
+    table(out, "int16_t", "steps", steps)
+    table(out, "int8_t", "bump", bump)
+    table(out, "int16_t", "quarter_sine", [round(32767 * math.sin(i * math.pi/512)) for i in range(257)])
     table(out, "uint32_t", "pitch", [round(2**32 * 440 * 2**((n-69)/12) / 44100) for n in range(98)])
     bank = bytearray()
     entries = []
     cues = []
+    ranges = []
     for i, row in enumerate(csv.DictReader(Path("assets/field.csv").open())):
         with wave.open(f"assets/{i+1:02}.wav") as wav:
             n, rate = wav.getnframes(), wav.getframerate()
             assert (wav.getnchannels(), wav.getsampwidth(), rate) == (1, 2, int(row["hz"]))
             assert n == round(rate * float(row["duration"]))
             samples = struct.unpack(f"<{n}h", wav.readframes(n))
-        entries.append(f'{{"{row["name"].upper()}", {len(bank)}, {n}, {round(rate*65536/44100)}, {samples[0]}}}')
+        if i < 30:
+            gate, step = call_range(samples, rate)
+            ranges.append(f"{{{gate},{step}}}")
+        stride = round(rate*65536/44100)
+        assert 0 < stride <= 65535
+        entries.append(f'{{"{row["name"].upper()}", {len(bank)}, {n}, {stride}, {samples[0]}}}')
         bank.extend(encode(samples, rate * cuts[i] // 1000 if i < 30 else -1))
     assert len(entries) == 34
     print("static const Clip clips[] = {\n" + ",\n".join(entries) + "\n};", file=out)
     assert len(cues) == 30
-    print("typedef struct { int pos, value, index; } Cue;", file=out)
+    print("typedef struct { uint16_t pos; int16_t value; uint8_t index; } Cue;", file=out)
     print("static const Cue cues[] = {" + ",".join(cues) + "};", file=out)
+    print("static const struct { uint8_t gate, step; } call_ranges[] = {"
+          + ",".join(ranges) + "};", file=out)
     table(out, "uint8_t", "bank", bank)
     print(f"{len(bank)} bytes of field recordings")

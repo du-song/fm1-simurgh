@@ -5,7 +5,9 @@
 enum { BIRDS=30, BLOCK=64, VOICES=6, RETURNS=10, RING=16384, RATE=44100 };
 typedef struct {
     const char *name;
-    int offset, length, step, first;
+    int offset, length;
+    uint16_t step;
+    int16_t first;
 } Clip;
 #include "bank.h"
 
@@ -17,6 +19,9 @@ typedef struct {
 
 // The seven valleys of Attar, from the first search to the vanishing of the self.
 // Field weights follow the stream, canopy and wind microphones.
+enum { QUEST, LOVE, KNOWLEDGE, DETACHMENT, UNITY, WONDER, VANISHING };
+#include "themes.h"
+
 static const Valley valleys[] = {
     {"QUEST",       {14, 4,38}, {0,2,3,7,9,10,14}, 7, 0x0000ffff},
     {"LOVE",        { 4,52, 9}, {0,4,7,9,11,14,16},3, 0x3ffc5800},
@@ -32,7 +37,7 @@ enum { MUSIC, FIELD, ECHO, HUMAN, ROOT, LIGHT, TIDE, BLOOM, PULSE, RATE_KNOB, DR
 enum { CHORUS_PAGE=FLOCK_SIZE/4, PAGES=KNOBS/4 };
 typedef struct {
     int knob[KNOBS], scene, colour, selected, page, automatic, mute, help;
-    int intrusion, master;
+    int intrusion, master, style;
 } Panel;
 static Panel panel = {
     .knob={64,36,52,55, 2,52,47,65, 42,40,32,60, 190,480,3,68, 4,48,38,54},
@@ -40,7 +45,26 @@ static Panel panel = {
 };
 
 static int limit(int x, int lo, int hi) { return x < lo ? lo : x > hi ? hi : x; }
-static int wave_at(uint32_t phase) { return sine[phase >> 22]; }
+static int16_t sine[1024];
+static inline __attribute__((always_inline)) int wave_at(uint32_t phase) { return sine[phase >> 22]; }
+
+// The sky and music read the same clock from power-on, even across STOP.
+enum { CYCLE_MS=120000, HALF_FADE_MS=4000 };
+// The current valley always owns at least half the view. At the centre
+// of a crossing the neighbours swap places, with equal weight (128/256).
+static struct {
+    uint32_t last, elapsed;
+    int on, arrived, other, mix;
+} journey;
+
+static int valley_mix(int here,int there)
+{
+    return (here<<8)+(there-here)*journey.mix;
+}
+// Scale to the 1024-entry wave table before dividing so the four
+// quarter turns fall exactly on dawn, noon, dusk and midnight.
+static uint32_t sky_phase(uint32_t t) { return ((t%CYCLE_MS)*1024/CYCLE_MS)<<22; }
+static int night_at(uint32_t t) { return (32768-wave_at(sky_phase(t))+128)>>8; }
 static uint32_t seed = 0x513db327u;
 static uint32_t draw_lots(void)
 {
@@ -88,6 +112,8 @@ typedef struct {
     int bird, end, speed, bend, gain, pan, amp, ramp, left, right;
     int air, filter;
     uint32_t age;
+    int energy, crest, swell;
+    volatile uint32_t meter;
 } Call;
 // The return voices re-read the same ADPCM phrase, including the chosen
 // syllables and pitch bend. Each has its own arrival time and air absorption.
@@ -214,34 +240,24 @@ static uint32_t beat;
 static int beat_index;
 static String ripple;
 
-// A valley sets the length, accents and scale motion of a quiet upper voice.
-// Each cycle can start on a different degree. The low strings keep the tonic.
-typedef struct { uint8_t beats, tempo, density, stride, colour; } Pattern;
-static const Pattern patterns[] = {
-    {7,  97, 66, 2, 24}, {6,  81, 77, 3,  7}, {5, 133, 88, 1, 33},
-    {9,  68, 43, 4, 15}, {8, 108, 70, 2, 18}, {11,147, 83, 5, 38},
-    {4,  53, 34, 1,  5}
-};
+// In Drone the upper pulse traces the tune in slow motion.
 static int glide(int v, int target, int divisor);
-static void weave_tick(void)
+static void weave_tick(int night)
 {
-    static int offset;
-    const Pattern *p=patterns+panel.scene;
+    const Theme *p=themes+panel.scene;
     uint32_t old=beat;
-    beat += (uint32_t)(19000+panel.knob[RATE_KNOB]*1220)*p->tempo;
+    int speed=19000+panel.knob[RATE_KNOB]*1220;
+    beat+=(speed*(1024-night)>>10)*p->tempo;
     if (beat<old) {
-        if (++beat_index>=p->beats) {
-            beat_index=0;
-            offset=random_below(7);
-        }
-        if (!beat_index || random_below(100)<p->density) {
-            int degree=(offset+beat_index*p->stride)%7;
-            int note=48+panel.knob[ROOT]+valleys[panel.scene].notes[degree];
-            if (random_below(100)<panel.knob[RANGE]) note+=12;
+        int degree=degree_at(p,SONG,beat_index);
+        if (degree) {
+            int note=48+panel.knob[ROOT]+valleys[panel.scene].notes[degree-1];
+            if (random_below(100)<(panel.knob[RANGE]*(320-night)>>8)) note+=12;
             ripple.step=pitch[note];
             ripple.degree=random_below(117)-58;
-            ripple.pulse=beat_index ? 16000+random_below(12000) : 32768;
+            ripple.pulse=beat_index%p->beats ? 16000+random_below(12000) : 32768;
         }
+        beat_index=(beat_index+1)%(p->beats*8);
     }
     ripple.pulse-=(ripple.pulse+359)/360;
     ripple.glow=glide(ripple.glow,ripple.pulse,24);
@@ -263,6 +279,14 @@ static void excite(int bird, int pan)
 
 static void start_sound(void)
 {
+    // Mirror one quadrant at boot to keep the full-speed audio and drawing
+    // lookup while leaving room in flash for the animated portraits.
+    for (int i=0;i<256;i++) {
+        sine[i]=quarter_sine[i];
+        sine[256+i]=quarter_sine[256-i];
+        sine[512+i]=-quarter_sine[i];
+        sine[768+i]=-quarter_sine[256-i];
+    }
     for (int i=0;i<4;i++) {
         int a = clips[30+i].first;
         field[i] = (Reader){0,a,48,a,0};
@@ -280,19 +304,27 @@ static int glide(int v, int target, int divisor)
     return v + (d ? (d > 0 ? 1 : -1) + d/divisor : 0);
 }
 
-static void music_tick(void)
+#include "melody.h"
+
+static void music_tick(uint32_t t)
 {
     const Valley *val = valleys+panel.scene;
     int tide = panel.knob[TIDE];
     int root = 36 + panel.knob[ROOT];
-    weave_tick();
+    int night=night_at(t);
+    weave_tick(night);
     int light = panel.knob[LIGHT];
-    int shimmer = wave_at(strings[2].drift) * patterns[panel.scene].colour >> 15;
+    int shimmer = wave_at(strings[2].drift) * themes[panel.scene].colour >> 15;
     light = limit(light + light*shimmer/100,0,100);
-    static const int spectrum[][4] = {{36,9,0,0},{22,38,7,0},{0,13,4,30},{43,26,18,6}};
+    light=light*(512-night)>>9;
+    static const uint8_t spectrum[][4] = {{36,9,0,0},{22,38,7,0},{0,13,4,30},{43,26,18,6}};
     for (int j=0;j<4;j++)
         harmonic[j] = glide(harmonic[j], spectrum[panel.colour][j]*light, 160);
     shade = glide(shade, panel.knob[MUSIC]*64, 40);
+    melody_tick(night);
+    int pulse=(4096-score.blend)*(256-journey.mix*2)>>8;
+    ripple.left=ripple.left*pulse>>12;
+    ripple.right=ripple.right*pulse>>12;
     for (int i=0;i<5;i++) {
         String *s = strings+i;
         uint32_t old = s->breath;
@@ -307,6 +339,13 @@ static void music_tick(void)
         s->step = glide(s->step,desired,480);
         int rise = (32767 - wave_at(s->breath+0x40000000u)) >> 9;
         int volume = i<2 ? 74 - 17*i + rise/4 : (rise*(9-i))>>4;
+        // Carry the shared root and fifth through the crossing. Retune
+        // the upper strings under cover of their own fade.
+        if (i>=2) {
+            volume=volume*(256-journey.mix*2)>>8;
+            if (journey.mix==128) s->step=desired;
+        }
+        volume=volume*(8192-score.blend)>>13;
         int pan = (wave_at(s->drift)>>10) + (i%2 ? -14 : 14);
         s->left = volume*(100-pan)/100;
         s->right = volume*(100+pan)/100;
@@ -322,7 +361,8 @@ static void music_tick(void)
     // These swells are deliberately out of sync with the field loops.
     for (int i=0;i<3;i++) {
         int wind = 100 + (wave_at(strings[i+1].drift)>>10);
-        gains[i] = glide(gains[i],val->mix[i]*panel.knob[FIELD]*wind/100,310);
+        int field_mix=valley_mix(val->mix[i],valleys[journey.other].mix[i]);
+        gains[i] = glide(gains[i],field_mix*panel.knob[FIELD]*wind/25600,310);
     }
     gains[3] = glide(gains[3],panel.intrusion==3 ? 112*panel.knob[HUMAN] : 0,300);
     master = glide(master,panel.master,15);
@@ -414,11 +454,15 @@ static void stop_sound(void)
     sounding=held=0;
     history=return_l=return_r=0;
     pressure=transit=rush=clack=horn=gains[3]=0;
-    for (int i=0;i<VOICES;i++) calls[i].end=0;
+    for (int i=0;i<VOICES;i++) {
+        calls[i].end=0;
+        calls[i].meter=0;
+    }
     for (int i=0;i<RETURNS;i++) reflections[i].voice.end=0;
     for (int i=0;i<BIRDS;i++) reply[i]=intervals[i]=0;
     for (int i=5;i<7;i++) strings[i]=(String){.phase=0};
     ripple=(String){.phase=0};
+    score=(Score){.roam=0};
     beat=beat_index=0;
 }
 static int output(int x)
@@ -427,6 +471,20 @@ static int output(int x)
     int a=x<0 ? -x : x;
     if (a>16384) a=32768-268435456/a;
     return (x<0 ? -a : a)*master/16;
+}
+
+// Follow the syllables in the actual playback stream. A short peak decay
+// keeps chirps visible between LCD frames. The head follows more slowly.
+static void meter_call(Call *v,int sum)
+{
+    int mean=(sum/BLOCK)*v->amp>>7;
+    v->energy+=(mean-v->energy)>>2;
+    v->crest-=(v->crest+23)/24;
+    if (v->energy>v->crest) v->crest=v->energy;
+    v->swell+=(v->crest-v->swell)>>5;
+    // Publish the bird and both levels together. An interrupt may reuse
+    // this voice for a different species while the LCD is being drawn.
+    v->meter=v->end ? (v->bird<<16) | ((v->crest>>7)<<8) | (v->swell>>7) : 0;
 }
 
 static void mix_call(int32_t *out, Call *v, Reflection *echo)
@@ -446,8 +504,11 @@ static void mix_call(int32_t *out, Call *v, Reflection *echo)
     v->right=level*(100+v->pan)/100;
     v->age++;
     int step=v->speed+(v->speed>>8)*v->bend*(wave_at(v->age*3357789u)>>8)/1024;
+    int sum=0;
     for (int j=start;j<BLOCK;j++) {
         int x=sample(&v->read,clips+v->bird,step);
+        // Distance and pan change where we hear a bird, not its gesture.
+        if (!echo) sum+=x<0?-x:x;
         if (v->air) {
             v->filter+=((x-v->filter)*v->air)>>8;
             x=v->filter;
@@ -460,9 +521,10 @@ static void mix_call(int32_t *out, Call *v, Reflection *echo)
         out[2*j+1]+=x*v->right>>8;
         if (v->read.pos>=v->end) {v->end=0;break;}
     }
+    if (!echo) meter_call(v,sum);
 }
 
-static void render(int32_t *out)
+static void render(int32_t *out,uint32_t t)
 {
     for (int i=0;i<2*BLOCK;i++) out[i]=0;
     if (panel.mute) {
@@ -477,15 +539,15 @@ static void render(int32_t *out)
         return;
     }
     birds_tick();
-    music_tick();
+    music_tick(t);
     human_tick();
-    space = glide(space,valleys[panel.scene].room*256,260);
+    space = glide(space,valley_mix(valleys[panel.scene].room,valleys[journey.other].room),260);
     for (int i=0;i<VOICES;i++) mix_call(out,calls+i,0);
     for (int i=0;i<RETURNS;i++) mix_call(out,&reflections[i].voice,reflections+i);
     if (fade_l<32 && fade_l>-32) fade_l=0;
     if (fade_r<32 && fade_r>-32) fade_r=0;
     for (int j=0;j<BLOCK;j++) {
-        int l=0,r=0;
+        int l=melody[2*j],r=melody[2*j+1];
         fade_l-=fade_l/32;
         fade_r-=fade_r/32;
         drone(&l,&r);
