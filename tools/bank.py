@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Pack the mono WAVs as continuous IMA ADPCM streams, low nibble first."""
 import csv
 import math

@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-3.0-only
+# SPDX-License-Identifier: AGPL-3.0-only
 """Check the Simurgh card and bundle the release with its notices, offline."""
 import hashlib
 import json
@@ -41,7 +41,7 @@ digest = hashlib.sha256(package.read_bytes()).hexdigest()
 check((release / "SHA256SUMS").read_text().strip() == f"{digest}  {package.name}",
       "Firmware checksum mismatch")
 files = ("simurgh.fwsc", "SHA256SUMS", "CREDITS.md", "field.csv",
-         "LICENSE", "NOTICE", "MPL-2.0.txt", "Apache-2.0.txt")
+         "LICENSE", "NOTICE", "MPL-2.0.txt", "Apache-2.0.txt", "GPL-3.0-only.txt")
 archive = build / "Simurgh-FM1.zip"
 with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as out:
     for name in files:

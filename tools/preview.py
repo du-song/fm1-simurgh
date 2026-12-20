@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Write previews from the C engine without additional audio or graphics libraries."""
 import struct
 import wave

@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-only
 set -eu
 tc=$JIELI_TOOLCHAIN
 cc() { "$tc/pi32v2/bin/clang" -target pi32v2 "$@"; }

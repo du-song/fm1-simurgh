@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-only
 set -eu
 : "${JIELI_TOOLCHAIN:=$HOME/.jieli/toolchain}"
 : "${AC79_SDK:=$HOME/fw-AC79_AIoT_SDK}"

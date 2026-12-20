@@ -17,11 +17,16 @@ Please listen on headphones away from nesting birds.
 
 ## Code
 
-Simurgh code is GPL-3.0-only unless marked otherwise. The FM-1 board support
-files in bsp, device startup and linker script come from
-[felucca-bsp](https://github.com/hugelton/felucca-bsp/tree/34a15b91507691be3cec026fb39f41b902e8379a)
-by Leo Kuroshita and contributors, under MPL-2.0. See bsp/NOTICE.
-The LZ4 block codec and loader wrapping routines come from
-[Felucca](https://github.com/hugelton/Felucca/tree/f5b8b5d84fa322ec662f8918d78701a7366345d9)
-under GPL-3.0-only. Firmware packages include three AC79 SDK files from
-JieLi Technology under Apache-2.0. The SDK is external to this repository.
+Simurgh’s original code is licensed under the [GNU Affero General Public License
+version 3 only](LICENSE) (AGPL-3.0-only). The [source repository](https://github.com/du-song/fm1-simurgh)
+includes build instructions and the recording log. The recordings retain the
+rights described above.
+
+- The board support files in `bsp/`, `src/device.c` and `src/app.ld` are under
+  MPL-2.0. They come from or adapt [felucca-bsp](https://github.com/hugelton/felucca-bsp/tree/34a15b91507691be3cec026fb39f41b902e8379a)
+  by Leo Kuroshita and contributors. See bsp/NOTICE.
+- The build tools `tools/lz4blk.py` and `tools/package.py` retain GPL-3.0-only.
+  The LZ4 block codec and loader wrapping routines come from
+  [Felucca](https://github.com/hugelton/Felucca/tree/f5b8b5d84fa322ec662f8918d78701a7366345d9).
+- Firmware packages include three AC79 SDK files from JieLi Technology under
+  Apache-2.0. The SDK is external to this repository.

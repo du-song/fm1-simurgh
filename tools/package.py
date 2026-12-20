@@ -77,7 +77,8 @@ data = package.read_bytes()
 assert all(data[48*i+47] == ord(c)+i+1 for i,c in enumerate(product))
 assert data.endswith((build / "ota.bin").read_bytes())
 (release / "SHA256SUMS").write_text(hashlib.sha256(data).hexdigest() + "  simurgh.fwsc\n")
-for file in ["LICENSE", "assets/field.csv", "bsp/NOTICE", "bsp/LICENSES/Apache-2.0.txt"]:
+for file in ["LICENSE", "assets/field.csv", "bsp/NOTICE",
+             "bsp/LICENSES/Apache-2.0.txt", "bsp/LICENSES/GPL-3.0-only.txt"]:
     shutil.copy(file, release)
 shutil.copy("bsp/LICENSE", release / "MPL-2.0.txt")
 # The release keeps the recording log and board notices beside the package.

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 .PHONY: firmware test preview fmhub
 firmware: build/bank.h
 	sh tools/build.sh

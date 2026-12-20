@@ -30,6 +30,11 @@ When the last carriage has gone, listen for who comes back.
 
 Simurgh plays its [built-in sounds](CREDITS.md) only. It cannot load projects or samples from other firmware.
 
+## Code license
+
+Simurgh’s original code is licensed under the [GNU Affero General Public License v3.0 only](LICENSE).
+[Third-party components](CREDITS.md#code) retain their own licenses.
+
 ## Sample sources and licenses
 
 | Recordings | Source | Rights |

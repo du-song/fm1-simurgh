@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: AGPL-3.0-only
 """Re-cut the field library with FFmpeg, NumPy and SciPy. Optional for builds."""
 import csv
 import subprocess
