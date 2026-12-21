@@ -47,3 +47,7 @@ build/performance.mp4 build/themes.mp4 build/day-night.mp4 build/journey.mp4 bui
 
 fmhub: firmware preview
 	python3 tools/hub.py
+
+.PHONY: rfm1
+rfm1: build/bank.h
+	python3 tools/rfm1.py

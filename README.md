@@ -25,6 +25,16 @@ Each bird opens its bill and moves its head with its own recording.
 
 **Please do not use Simurgh outdoors.** Keep these calls indoors and leave wild birds undisturbed.
 
+## Play in RemoteFM1
+
+[Download Simurgh 1.1.1](https://github.com/du-song/fm1-simurgh/releases/download/v1.1.1/simurgh-1.1.1.rfm1)
+and choose **Add firmware…** in [RemoteFM1](https://github.com/Quixotic7/RemoteFM1).
+No hardware update is needed. Press **PLAY** or tap a white key to begin.
+After stopping, press **PLAY** to resume. Tap **FX** to change the four knob
+labels or **EDIT** to pick your flock. [Build the module](BUILDING.md#remotefm1).
+
+## The thirty birds
+
 | A · Water and meadow | B · Wood and mountain |
 | --- | --- |
 | [Common Loon](assets/01.wav) | [Common Raven](assets/16.wav) |

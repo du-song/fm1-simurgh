@@ -1,0 +1,30 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Quixotic7/RemoteFM1FW/main/docs/RemoteFM1Metadata.schema.json",
+  "schema": 1,
+  "card": {
+    "tag": "Thirty birds and seven valleys",
+    "what": "Indoor use only. Play thirty recorded bird calls and pick a flock of up to six. Watch each bird move with its song. Press SEQ for a journey through seven valleys, each with a melody that changes from dawn to moonlight. Tap the last black key for Drone, Song, Harp, Bells or Roam.",
+    "category": "Synth",
+    "port": "Simurgh FM-1",
+    "image": "doc/media/fmhub.png"
+  },
+  "skin": {
+    "theme": {
+      "body": "#182B42",
+      "key": "#37516A",
+      "knob": "#FFF1D0",
+      "led": "#FFBB68",
+      "bezel": "#0B1524"
+    }
+  },
+  "labels": {
+    "buttons": {
+      "SEL": "RAIL",
+      "ENV": "MARKET",
+      "LFO": "",
+      "GLO": "",
+      "SAVE": "",
+      "ARP": ""
+    }
+  }
+}

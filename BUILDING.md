@@ -13,6 +13,19 @@ testing and rendering previews are offline operations once the tools are install
 - `make journey` records a complete fourteen-minute circuit in Song with two chorus birds, plus six seconds back in Quest, to `build/journey.mp4`. For a shorter listen, `make build/crossings.mp4` renders just the seven transitions at different times of day. Both use FFmpeg and run at normal speed.
 - `make firmware` writes `build/release/simurgh.fwsc` and checksums. It never contacts a device.
 
+## RemoteFM1
+
+Run `make rfm1` in a Git checkout with Python 3, a native C compiler and Zig 0.13.0.
+Set `ZIG` to the executable if needed. The build fetches the FM1VST revision
+pinned in [tools/rfm1.py](tools/rfm1.py), or uses a matching checkout at
+`FM1VST`. It checks `build/rfm1/simurgh-1.1.1.rfm1` and exercises audio, the
+screen, MIDI, Journey and page labels in the wasm3 runner. The module embeds
+the recording log, credits, licenses and Git revision.
+
+The host starts in the silent guide. The first white key outside the chorus
+editor or a MIDI note from 48 to 77 can also start playback. After STOP, use
+PLAY to resume. The hardware still requires PLAY from power-on.
+
 ## The Firmware Hub
 
 Run `make fmhub` with the toolchain below to rebuild the firmware, render the
